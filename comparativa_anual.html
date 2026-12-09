@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparativa Anual 2025 vs 2026 - CIPRES</title>
+    <link rel="icon" type="image/jpeg" href="icono.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --brand-blue: #0056b3;
+            --brand-blue-hover: #003d82;
+            --btn-bg: #f8fafc;
+            --border-color: #e2e8f0;
+            --warning-orange: #d97706;
+            --success-green: #10b981;
+            --danger-red: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(ellipse at center, #2b6cb0 0%, #0d253f 70%, #06101e 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+            padding-bottom: 140px;
+        }
+
+        /* HEADER & LOGO */
+        header {
+            margin: 25px 15px 15px;
+            text-align: center;
+            z-index: 10;
+            width: 100%;
+        }
+
+        .logo-container {
+            width: 180px;
+            max-width: 80%;
+            margin: 0 auto 10px;
+        }
+
+        .logo-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0px 4px 10px rgba(0, 0, 0, 0.3));
+        }
+
+        header h1 {
+            color: #ffffff;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+        }
+
+        header p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        /* SELECTOR DE MODO PAMI EN HEADER */
+        .year-selector-wrapper {
+            margin-top: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .year-selector-wrapper label {
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .select-year {
+            background: white;
+            color: var(--brand-blue);
+            font-weight: 800;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* CONTENEDOR PRINCIPAL */
+        .container {
+            width: 95%;
+            max-width: 1350px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
+        }
+
+        @media (min-width: 768px) {
+            .card { padding: 24px; }
+            header h1 { font-size: 1.7rem; }
+            .logo-container { width: 220px; }
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-header h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--brand-blue);
+            text-transform: uppercase;
+        }
+
+        /* TARJETAS KPI RESUMEN */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        .kpi-box {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border-top: 4px solid var(--brand-blue);
+        }
+
+        .kpi-box.green { border-top-color: var(--success-green); }
+        .kpi-box.dark { border-top-color: #0f172a; }
+        .kpi-box.orange { border-top-color: var(--warning-orange); }
+
+        .kpi-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .kpi-value {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .kpi-sub {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 4px;
+            color: #047857;
+        }
+
+        /* BARRA DE NAVEGACIÓN */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            width: 100%;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover { background: rgba(255, 255, 255, 0.3); }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: var(--brand-blue);
+            font-weight: 800;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        /* FORMULARIO Y TEXTAREA */
+        .form-control {
+            padding: 9px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            background-color: var(--btn-bg);
+            color: var(--text-dark);
+            font-weight: 600;
+            outline: none;
+            width: 100%;
+        }
+
+        .form-control:focus {
+            border-color: var(--brand-blue);
+            box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.15);
+        }
+
+        textarea.form-control {
+            font-family: monospace;
+            font-size: 0.78rem;
+            resize: vertical;
+        }
+
+        /* TABLAS Y ESTILOS DE CELDAS */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background-color: #ffffff;
+            font-size: 0.82rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--brand-blue);
+            color: white;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .th-red { background-color: var(--danger-red); }
+        .th-dark { background-color: #0f172a; }
+        .th-green { background-color: #047857; }
+        .td-red-bg { background-color: #dc2626; color: white; font-weight: bold; }
+        .td-green-bg { background-color: #10b981; color: white; font-weight: bold; }
+        .monto-negativo { color: var(--danger-red); font-weight: bold; }
+        .monto-positivo { color: #047857; font-weight: 700; }
+
+        .fila-subtotal {
+            background-color: #e2e8f0;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .fila-pami {
+            background-color: #eff6ff;
+            font-weight: 700;
+        }
+
+        .badge-var {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+        .badge-up { background-color: #d1fae5; color: #065f46; }
+        .badge-down { background-color: #fee2e2; color: #991b1b; }
+
+        /* INPUTS EN TABLA PAMI */
+        .input-tabla {
+            width: 125px;
+            padding: 5px 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            text-align: right;
+            font-weight: 600;
+            font-size: 0.8rem;
+            background: #f8fafc;
+        }
+        .input-tabla:focus {
+            background: #ffffff;
+            border-color: var(--brand-blue);
+            outline: none;
+        }
+
+        /* BOTONES */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background-color: var(--brand-blue);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover { background-color: var(--brand-blue-hover); }
+        .btn-success { background-color: var(--success-green); }
+        .btn-success:hover { background-color: #059669; }
+        .btn-danger { background-color: var(--danger-red); padding: 6px 10px; font-size: 0.75rem; }
+        .btn-secondary {
+            background-color: var(--btn-bg);
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            font-size: 0.8rem;
+        }
+        .btn-secondary:hover { background-color: #e2e8f0; }
+
+        /* GRÁFICOS */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        @media (min-width: 768px) {
+            .charts-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        /* ANIMACIÓN DE OLAS */
+        .waves-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background-repeat: repeat-x;
+            transform-origin: center bottom;
+        }
+
+        .wave1 {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,0 C150,90 350,-40 500,40 C650,120 900,10 1200,40 L1200,120 L0,120 Z" fill="rgba(255, 255, 255, 0.15)"></path></svg>');
+            animation: waveMove 22s linear infinite;
+        }
+
+        .wave2 {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,30 C200,100 450,0 600,60 C750,120 1000,20 1200,50 L1200,120 L0,120 Z" fill="rgba(255, 255, 255, 0.25)"></path></svg>');
+            animation: waveMove 16s linear infinite reverse;
+        }
+
+        @keyframes waveMove {
+            0% { translate: 0 0; }
+            100% { translate: -50% 0; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-container">
+        <img src="Municipalidad_de_La_Costa_idNxPJf2kM_0.png" alt="Municipalidad de La Costa" class="logo-img">
+    </div>
+    <h1>CIPRES - COMPARATIVA ANUAL</h1>
+    <p>Análisis Interanual de Facturación: Obras Sociales & PAMI (2025 vs 2026)</p>
+    
+    <div class="year-selector-wrapper">
+        <label for="selectModoPami">🏛️ Criterio PAMI en Comparativa:</label>
+        <select id="selectModoPami" class="select-year" onchange="cambiarModoPami(this.value)">
+            <option value="BRUTA" selected>Facturación Bruta (Facturado x Mes)</option>
+            <option value="NETA">Facturación Neta (Post Descuentos)</option>
+        </select>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- BARRA SUPERIOR DE PESTAÑAS -->
+    <div class="nav-tabs" id="barrasPestanias">
+        <button class="tab-btn active" id="tab-COMPARATIVA" onclick="seleccionarVista('COMPARATIVA')">📊 COMPARATIVA GENERAL</button>
+        <button class="tab-btn" id="tab-OBRAS_SOCIALES" onclick="seleccionarVista('OBRAS_SOCIALES')">🏥 OBRAS SOCIALES (CARGA)</button>
+        <button class="tab-btn" id="tab-PAMI" onclick="seleccionarVista('PAMI')">🏛️ PAMI (DETALLE MENSUAL)</button>
+    </div>
+
+    <!-- VISTA 1: COMPARATIVA GENERAL 2025 vs 2026 -->
+    <div class="card" id="vistaComparativa">
+        <div class="card-header">
+            <h2>Consolidado Interanual 2025 vs 2026</h2>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn btn-secondary" onclick="exportarTodoJSON()">📥 Exportar Respaldo (JSON)</button>
+            </div>
+        </div>
+
+        <!-- TARJETAS KPI -->
+        <div class="kpi-grid">
+            <div class="kpi-box dark">
+                <div class="kpi-title">Total General 2025</div>
+                <div class="kpi-value" id="kpiTotal2025">$ 0,00</div>
+                <div class="kpi-sub" style="color: var(--text-muted);" id="kpiSub2025">Obras Sociales + PAMI</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-title">Total General 2026</div>
+                <div class="kpi-value" id="kpiTotal2026">$ 0,00</div>
+                <div class="kpi-sub" style="color: var(--brand-blue);" id="kpiSub2026">Obras Sociales + PAMI</div>
+            </div>
+            <div class="kpi-box green">
+                <div class="kpi-title">Diferencia Neta ($)</div>
+                <div class="kpi-value" id="kpiDifPesos">$ 0,00</div>
+                <div class="kpi-sub" id="kpiDifPorcentaje">+0.00% interanual</div>
+            </div>
+            <div class="kpi-box orange">
+                <div class="kpi-title">Crecimiento Obras Sociales</div>
+                <div class="kpi-value" id="kpiCrecimientoOS">+0.00%</div>
+                <div class="kpi-sub" id="kpiSubOS" style="color: var(--warning-orange);">Sin contar PAMI</div>
+            </div>
+        </div>
+
+        <!-- TABLA COMPARATIVA UNIFICADA -->
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="text-align: left;">ENTIDAD / OBRA SOCIAL</th>
+                        <th class="th-dark">FACTURACIÓN 2025</th>
+                        <th>COMP. 2025</th>
+                        <th class="th-dark">FACTURACIÓN 2026</th>
+                        <th>COMP. 2026</th>
+                        <th>DIFERENCIA ($)</th>
+                        <th class="th-green">VARIACIÓN (%)</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaComparativaBody">
+                    <!-- Filas generadas dinámicamente -->
+                </tbody>
+                <tfoot>
+                    <tr style="background-color: #0f172a; color: #ffffff; font-weight: bold; font-size: 0.9rem;">
+                        <td style="padding: 12px; text-align: left;">TOTAL GENERAL CONSOLIDADO</td>
+                        <td id="footTotal2025" style="color: #facc15; font-size: 1rem;">$ 0,00</td>
+                        <td id="footComp2025">-</td>
+                        <td id="footTotal2026" style="color: #38bdf8; font-size: 1rem;">$ 0,00</td>
+                        <td id="footComp2026">-</td>
+                        <td id="footDifPesos" style="color: #4ade80; font-size: 1rem;">$ 0,00</td>
+                        <td id="footVarPorc" style="color: #4ade80; font-size: 1.05rem; font-weight: 800;">0%</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- GRÁFICOS -->
+        <div class="charts-grid">
+            <div style="background: #fafafa; padding: 15px; border-radius: 12px; border: 1px solid var(--border-color);">
+                <h3 style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-bottom: 10px;">OBRAS SOCIALES: 2025 vs 2026 (SIN PAMI)</h3>
+                <canvas id="chartObrasSociales"></canvas>
+            </div>
+            <div style="background: #fafafa; padding: 15px; border-radius: 12px; border: 1px solid var(--border-color);">
+                <h3 style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-bottom: 10px;">EVOLUCIÓN MENSUAL PAMI: 2025 vs 2026</h3>
+                <canvas id="chartPamiMensual"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- VISTA 2: CARGA Y GESTIÓN DE OBRAS SOCIALES -->
+    <div class="card" id="vistaObrasSociales" style="display: none;">
+        <div class="card-header">
+            <h2>Gestión de Facturación - Obras Sociales (2025 vs 2026)</h2>
+            <button class="btn btn-secondary" onclick="restaurarDatosIniciales()">🔄 Restaurar Datos Precargados</button>
+        </div>
+
+        <!-- CARGA INDIVIDUAL -->
+        <div style="background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 15px;">
+            <h3 style="font-size: 0.85rem; font-weight: 700; color: var(--brand-blue); margin-bottom: 10px;">➕ Agregar o Actualizar Obra Social Individual</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: center;">
+                <input type="text" id="inputOSNombre" class="form-control" placeholder="Nombre (ej: OSECAC)">
+                <input type="number" id="inputOSMonto2025" class="form-control" placeholder="Monto 2025 ($)" step="0.01">
+                <input type="number" id="inputOSComp2025" class="form-control" placeholder="Comprobantes 2025">
+                <input type="number" id="inputOSMonto2026" class="form-control" placeholder="Monto 2026 ($)" step="0.01">
+                <input type="number" id="inputOSComp2026" class="form-control" placeholder="Comprobantes 2026">
+                <button class="btn btn-success" onclick="guardarObraSocial()">💾 Guardar</button>
+            </div>
+        </div>
+
+        <!-- CARGA MASIVA DESDE RESUMEN TXT -->
+        <div style="background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 20px;">
+            <h3 style="font-size: 0.85rem; font-weight: 700; color: var(--brand-blue); margin-bottom: 8px;">📋 Importar desde Archivo Resumen (.TXT):</h3>
+            <textarea id="inputPegaTXT" rows="5" class="form-control" placeholder="Pegá aquí el contenido de resumen_facturacion_2025_2026.txt...&#10;Ejemplo:&#10;Archivo: OSECAC.pdf&#10;  - 2025: $ 27.546.289,00  (511 comprobantes)&#10;  - 2026: $ 203.076.408,00  (466 comprobantes)"></textarea>
+            <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                <button class="btn btn-success" onclick="procesarResumenTXT()">💾 Procesar y Actualizar Obras Sociales</button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="text-align: left;">Obra Social</th>
+                        <th>Facturación 2025</th>
+                        <th>Comp. 2025</th>
+                        <th>Facturación 2026</th>
+                        <th>Comp. 2026</th>
+                        <th>Variación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaGestionOSBody">
+                    <!-- Lista editable -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- VISTA 3: DETALLE MENSUAL PAMI (2025 vs 2026) -->
+    <div class="card" id="vistaPami" style="display: none;">
+        <div class="card-header">
+            <h2>Detalle Mensual PAMI - Comparativa 2025 vs 2026</h2>
+            <button class="btn btn-success" onclick="guardarPamiMensual()">💾 Guardar Cambios en PAMI</button>
+        </div>
+
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+            Podés editar directamente los importes mensuales de PAMI (por ejemplo, completar Diciembre 2026 cuando cierre el período) y luego presionar <strong>"Guardar Cambios en PAMI"</strong>.
+        </p>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th rowspan="2">MES</th>
+                        <th colspan="3" class="th-dark">EJERCICIO 2025</th>
+                        <th colspan="3" style="background-color: #0369a1;">EJERCICIO 2026</th>
+                        <th rowspan="2" class="th-green">DIF. NETA ($)</th>
+                    </tr>
+                    <tr>
+                        <th class="th-dark">Bruta 2025</th>
+                        <th class="th-red">Descuentos 2025</th>
+                        <th class="th-green">Neta 2025</th>
+                        <th style="background-color: #0369a1;">Bruta 2026</th>
+                        <th class="th-red">Descuentos 2026</th>
+                        <th class="th-green">Neta 2026</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPamiBody">
+                    <!-- Filas Enero a Diciembre -->
+                </tbody>
+                <tfoot>
+                    <tr style="background-color: #0f172a; color: #ffffff; font-weight: bold; font-size: 0.85rem;">
+                        <td style="padding: 12px;">TOTAL ANUAL PAMI</td>
+                        <td id="pamiTotBruta2025" style="color: #facc15;">$ 0,00</td>
+                        <td id="pamiTotDesc2025" style="color: #f87171;">$ 0,00</td>
+                        <td id="pamiTotNeta2025" style="color: #4ade80;">$ 0,00</td>
+                        <td id="pamiTotBruta2026" style="color: #38bdf8;">$ 0,00</td>
+                        <td id="pamiTotDesc2026" style="color: #f87171;">$ 0,00</td>
+                        <td id="pamiTotNeta2026" style="color: #4ade80;">$ 0,00</td>
+                        <td id="pamiTotDifNeta" style="color: #4ade80; font-size: 0.95rem;">$ 0,00</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- ANIMACIÓN DE OLAS -->
+<div class="waves-container">
+    <div class="wave wave1"></div>
+    <div class="wave wave2"></div>
+</div>
+
+<!-- SDK DE FIREBASE V10 -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = { databaseURL: "https://cipres-control-default-rtdb.firebaseio.com" };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const MESES = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+
+    // DATOS INICIALES PRECARGADOS DESDE TXT E IMÁGENES
+    const DATOS_INICIALES = {
+        obrasSociales: [
+            { nombre: "IOMA C", monto2025: 2203097.87, comp2025: 228, monto2026: 3592966.37, comp2026: 146 },
+            { nombre: "IOMA O", monto2025: 110691230.00, comp2025: 489, monto2026: 146313095.00, comp2026: 360 },
+            { nombre: "IOMA V", monto2025: 6529042.00, comp2025: 242, monto2026: 6925750.00, comp2026: 168 },
+            { nombre: "OMINT", monto2025: 1230513.00, comp2025: 26, monto2026: 2622505.00, comp2026: 39 },
+            { nombre: "OSDEPYM", monto2025: 3223240.00, comp2025: 96, monto2026: 65959696.00, comp2026: 115 },
+            { nombre: "OSECAC", monto2025: 27546289.00, comp2025: 511, monto2026: 203076408.00, comp2026: 466 },
+            { nombre: "OSPCN", monto2025: 6064544.00, comp2025: 139, monto2026: 53051467.00, comp2026: 137 },
+            { nombre: "OSPEDYC", monto2025: 9907193.00, comp2025: 128, monto2026: 32711483.00, comp2026: 104 },
+            { nombre: "POL", monto2025: 9001995.00, comp2025: 100, monto2026: 24334894.00, comp2026: 108 }
+        ],
+        pamiMensual: [
+            { mes: "ENERO",      bruta2025: 116168453.21, desc2025: 27961398.42, bruta2026: 148789607.45, desc2026: 21505965.56 },
+            { mes: "FEBRERO",    bruta2025: 117871042.74, desc2025: 28680001.72, bruta2026: 150684019.17, desc2026: 30122865.90 },
+            { mes: "MARZO",      bruta2025: 120985681.84, desc2025: 28672954.65, bruta2026: 159329158.23, desc2026: 31852431.01 },
+            { mes: "ABRIL",      bruta2025: 125437244.05, desc2025: 30998153.12, bruta2026: 167521810.18, desc2026: 28401653.70 },
+            { mes: "MAYO",       bruta2025: 124271035.50, desc2025: 29349871.61, bruta2026: 169485317.73, desc2026: 17633259.56 },
+            { mes: "JUNIO",      bruta2025: 127103294.37, desc2025: 30274079.65, bruta2026: 178548374.06, desc2026: 12527330.56 },
+            { mes: "JULIO",      bruta2025: 131077263.09, desc2025: 32085606.82, bruta2026: 176209149.33, desc2026: 29205290.58 },
+            { mes: "AGOSTO",     bruta2025: 133501754.09, desc2025: 30087975.27, bruta2026: 177880176.58, desc2026: 35555343.84 },
+            { mes: "SEPTIEMBRE", bruta2025: 129998190.73, desc2025: 17869148.29, bruta2026: 183167852.50, desc2026: 29307267.88 },
+            { mes: "OCTUBRE",    bruta2025: 135812201.91, desc2025: 25620319.69, bruta2026: 172486175.72, desc2026: 19342891.53 },
+            { mes: "NOVIEMBRE",  bruta2025: 146731042.87, desc2025: 29325925.31, bruta2026: 180212759.15, desc2026: 36025933.61 },
+            { mes: "DICIEMBRE",  bruta2025: 148963920.26, desc2025: 10550671.82, bruta2026: 0.00,         desc2026: 0.00 }
+        ]
+    };
+
+    let estadoApp = JSON.parse(JSON.stringify(DATOS_INICIALES));
+    let modoPami = "BRUTA"; // "BRUTA" o "NETA"
+    let vistaActual = "COMPARATIVA";
+
+    // Sincronización con Firebase
+    const dbRef = ref(db, 'Comparativa_Anual_2025_2026');
+    onValue(dbRef, (snapshot) => {
+        const data = snapshot.val();
+        if (data && data.obrasSociales && data.pamiMensual) {
+            estadoApp = data;
+        } else {
+            // Si aún no existe en Firebase, inicializamos con los datos precargados
+            set(dbRef, DATOS_INICIALES);
+        }
+        renderizarTodo();
+    }, (error) => {
+        console.warn("Usando datos locales (sin conexión a Firebase):", error);
+        renderizarTodo();
+    });
+
+    window.cambiarModoPami = function(modo) {
+        modoPami = modo;
+        renderizarTodo();
+    };
+
+    window.seleccionarVista = function(vista) {
+        vistaActual = vista;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`tab-${vista}`).classList.add('active');
+
+        document.getElementById('vistaComparativa').style.display = (vista === 'COMPARATIVA') ? 'block' : 'none';
+        document.getElementById('vistaObrasSociales').style.display = (vista === 'OBRAS_SOCIALES') ? 'block' : 'none';
+        document.getElementById('vistaPami').style.display = (vista === 'PAMI') ? 'block' : 'none';
+
+        renderizarTodo();
+    };
+
+    function renderizarTodo() {
+        renderizarComparativa();
+        renderizarGestionOS();
+        renderizarTablaPami();
+    }
+
+    function calcularTotalesPami() {
+        let bruta2025 = 0, desc2025 = 0, bruta2026 = 0, desc2026 = 0;
+        estadoApp.pamiMensual.forEach(m => {
+            bruta2025 += parseFloat(m.bruta2025) || 0;
+            desc2025  += parseFloat(m.desc2025)  || 0;
+            bruta2026 += parseFloat(m.bruta2026) || 0;
+            desc2026  += parseFloat(m.desc2026)  || 0;
+        });
+        return {
+            bruta2025,
+            desc2025,
+            neta2025: bruta2025 - desc2025,
+            bruta2026,
+            desc2026,
+            neta2026: bruta2026 - desc2026
+        };
+    }
+
+    function renderizarComparativa() {
+        const tbody = document.getElementById('tablaComparativaBody');
+        tbody.innerHTML = '';
+
+        let sumOS2025 = 0, sumOSComp2025 = 0;
+        let sumOS2026 = 0, sumOSComp2026 = 0;
+
+        // 1. Filas de Obras Sociales
+        estadoApp.obrasSociales.forEach(os => {
+            const m25 = parseFloat(os.monto2025) || 0;
+            const m26 = parseFloat(os.monto2026) || 0;
+            const c25 = parseInt(os.comp2025) || 0;
+            const c26 = parseInt(os.comp2026) || 0;
+
+            sumOS2025 += m25;
+            sumOSComp2025 += c25;
+            sumOS2026 += m26;
+            sumOSComp2026 += c26;
+
+            const dif = m26 - m25;
+            const varPorc = m25 > 0 ? ((dif / m25) * 100) : (m26 > 0 ? 100 : 0);
+            const esPositivo = dif >= 0;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td style="text-align: left; font-weight: 700;">${os.nombre}</td>
+                    <td>${formatearMoneda(m25)}</td>
+                    <td style="color: var(--text-muted);">${c25}</td>
+                    <td style="font-weight: 700;">${formatearMoneda(m26)}</td>
+                    <td style="color: var(--text-muted);">${c26}</td>
+                    <td class="${esPositivo ? 'monto-positivo' : 'monto-negativo'}">${esPositivo ? '+' : ''}${formatearMoneda(dif)}</td>
+                    <td>
+                        <span class="badge-var ${esPositivo ? 'badge-up' : 'badge-down'}">
+                            ${esPositivo ? '▲' : '▼'} ${varPorc.toFixed(2)}%
+                        </span>
+                    </td>
+                </tr>
+            `;
+        });
+
+        // 2. Fila Subtotal Obras Sociales
+        const difOS = sumOS2026 - sumOS2025;
+        const varOS = sumOS2025 > 0 ? ((difOS / sumOS2025) * 100) : 0;
+        const esPosOS = difOS >= 0;
+
+        tbody.innerHTML += `
+            <tr class="fila-subtotal">
+                <td style="text-align: left;">SUBTOTAL OBRAS SOCIALES</td>
+                <td>${formatearMoneda(sumOS2025)}</td>
+                <td>${sumOSComp2025}</td>
+                <td>${formatearMoneda(sumOS2026)}</td>
+                <td>${sumOSComp2026}</td>
+                <td class="${esPosOS ? 'monto-positivo' : 'monto-negativo'}">${esPosOS ? '+' : ''}${formatearMoneda(difOS)}</td>
+                <td>
+                    <span class="badge-var ${esPosOS ? 'badge-up' : 'badge-down'}">
+                        ${esPosOS ? '▲' : '▼'} ${varOS.toFixed(2)}%
+                    </span>
+                </td>
+            </tr>
+        `;
+
+        // 3. Fila PAMI según criterio seleccionado (BRUTA o NETA)
+        const pami = calcularTotalesPami();
+        const pami25 = (modoPami === "BRUTA") ? pami.bruta2025 : pami.neta2025;
+        const pami26 = (modoPami === "BRUTA") ? pami.bruta2026 : pami.neta2026;
+        const difPami = pami26 - pami25;
+        const varPami = pami25 > 0 ? ((difPami / pami25) * 100) : 0;
+        const esPosPami = difPami >= 0;
+
+        tbody.innerHTML += `
+            <tr class="fila-pami">
+                <td style="text-align: left; color: var(--brand-blue);">
+                    🏛️ PAMI (${modoPami === "BRUTA" ? "Facturación Bruta" : "Facturación Neta"})
+                </td>
+                <td>${formatearMoneda(pami25)}</td>
+                <td style="color: var(--text-muted); font-size: 0.75rem;">12 meses</td>
+                <td>${formatearMoneda(pami26)}</td>
+                <td style="color: var(--text-muted); font-size: 0.75rem;">11 meses cargados</td>
+                <td class="${esPosPami ? 'monto-positivo' : 'monto-negativo'}">${esPosPami ? '+' : ''}${formatearMoneda(difPami)}</td>
+                <td>
+                    <span class="badge-var ${esPosPami ? 'badge-up' : 'badge-down'}">
+                        ${esPosPami ? '▲' : '▼'} ${varPami.toFixed(2)}%
+                    </span>
+                </td>
+            </tr>
+        `;
+
+        // 4. Totales Generales Consolidados
+        const total2025 = sumOS2025 + pami25;
+        const total2026 = sumOS2026 + pami26;
+        const difTotal = total2026 - total2025;
+        const varTotal = total2025 > 0 ? ((difTotal / total2025) * 100) : 0;
+
+        document.getElementById('footTotal2025').innerText = formatearMoneda(total2025);
+        document.getElementById('footComp2025').innerText = `${sumOSComp2025} comp.`;
+        document.getElementById('footTotal2026').innerText = formatearMoneda(total2026);
+        document.getElementById('footComp2026').innerText = `${sumOSComp2026} comp.`;
+        document.getElementById('footDifPesos').innerText = (difTotal >= 0 ? '+' : '') + formatearMoneda(difTotal);
+        document.getElementById('footVarPorc').innerText = `${difTotal >= 0 ? '+' : ''}${varTotal.toFixed(2)}%`;
+
+        // Actualizar KPIs
+        document.getElementById('kpiTotal2025').innerText = formatearMoneda(total2025);
+        document.getElementById('kpiTotal2026').innerText = formatearMoneda(total2026);
+        document.getElementById('kpiDifPesos').innerText = (difTotal >= 0 ? '+' : '') + formatearMoneda(difTotal);
+        document.getElementById('kpiDifPorcentaje').innerText = `${difTotal >= 0 ? '▲ +' : '▼ '}${varTotal.toFixed(2)}% respecto a 2025`;
+        document.getElementById('kpiCrecimientoOS').innerText = `${esPosOS ? '+' : ''}${varOS.toFixed(2)}%`;
+        document.getElementById('kpiSubOS').innerText = `${formatearMoneda(sumOS2025)} → ${formatearMoneda(sumOS2026)}`;
+
+        actualizarGraficos();
+    }
+
+    function renderizarGestionOS() {
+        const tbody = document.getElementById('tablaGestionOSBody');
+        tbody.innerHTML = '';
+
+        estadoApp.obrasSociales.forEach((os, idx) => {
+            const dif = os.monto2026 - os.monto2025;
+            const varPorc = os.monto2025 > 0 ? ((dif / os.monto2025) * 100) : 0;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td style="text-align: left; font-weight: 700;">${os.nombre}</td>
+                    <td>${formatearMoneda(os.monto2025)}</td>
+                    <td>${os.comp2025}</td>
+                    <td style="font-weight: 700;">${formatearMoneda(os.monto2026)}</td>
+                    <td>${os.comp2026}</td>
+                    <td class="${dif >= 0 ? 'monto-positivo' : 'monto-negativo'}">${varPorc.toFixed(2)}%</td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding: 5px 8px; font-size: 0.75rem;" onclick="editarObraSocial(${idx})">✏️ Editar</button>
+                        <button class="btn btn-danger" onclick="eliminarObraSocial(${idx})">🗑️</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    window.guardarObraSocial = function() {
+        const nombre = document.getElementById('inputOSNombre').value.trim().toUpperCase();
+        const monto2025 = parseFloat(document.getElementById('inputOSMonto2025').value) || 0;
+        const comp2025 = parseInt(document.getElementById('inputOSComp2025').value) || 0;
+        const monto2026 = parseFloat(document.getElementById('inputOSMonto2026').value) || 0;
+        const comp2026 = parseInt(document.getElementById('inputOSComp2026').value) || 0;
+
+        if (!nombre) return alert("Ingresá el nombre de la Obra Social.");
+
+        const existenteIdx = estadoApp.obrasSociales.findIndex(item => item.nombre === nombre);
+        const nuevoObj = { nombre, monto2025, comp2025, monto2026, comp2026 };
+
+        if (existenteIdx !== -1) {
+            estadoApp.obrasSociales[existenteIdx] = nuevoObj;
+        } else {
+            estadoApp.obrasSociales.push(nuevoObj);
+        }
+
+        set(dbRef, estadoApp).then(() => {
+            document.getElementById('inputOSNombre').value = '';
+            document.getElementById('inputOSMonto2025').value = '';
+            document.getElementById('inputOSComp2025').value = '';
+            document.getElementById('inputOSMonto2026').value = '';
+            document.getElementById('inputOSComp2026').value = '';
+            alert(`Obra social "${nombre}" guardada correctamente.`);
+        });
+    };
+
+    window.editarObraSocial = function(idx) {
+        const os = estadoApp.obrasSociales[idx];
+        document.getElementById('inputOSNombre').value = os.nombre;
+        document.getElementById('inputOSMonto2025').value = os.monto2025;
+        document.getElementById('inputOSComp2025').value = os.comp2025;
+        document.getElementById('inputOSMonto2026').value = os.monto2026;
+        document.getElementById('inputOSComp2026').value = os.comp2026;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.eliminarObraSocial = function(idx) {
+        const os = estadoApp.obrasSociales[idx];
+        if (confirm(`¿Eliminar "${os.nombre}" de la comparativa?`)) {
+            estadoApp.obrasSociales.splice(idx, 1);
+            set(dbRef, estadoApp);
+        }
+    };
+
+    // PARSER PARA EL FORMATO EXACTO DE resumen_facturacion_2025_2026.txt
+    window.procesarResumenTXT = function() {
+        const texto = document.getElementById('inputPegaTXT').value;
+        if (!texto.trim()) return alert("Pegá el contenido del archivo .txt primero.");
+
+        const bloques = texto.split(/Archivo:\s*/i).slice(1);
+        if (bloques.length === 0) return alert("No se detectó el formato esperado ('Archivo: NOMBRE.pdf').");
+
+        let procesadas = 0;
+
+        bloques.forEach(bloque => {
+            const lineas = bloque.split('\n');
+            const nombreRaw = lineas[0].replace(/\.pdf/i, '').trim().toUpperCase();
+            if (!nombreRaw) return;
+
+            let monto2025 = 0, comp2025 = 0, monto2026 = 0, comp2026 = 0;
+
+            lineas.forEach(l => {
+                // Buscar línea 2025
+                const match25 = l.match(/2025:\s*\$\s*([\d.,]+)\s*\((\d+)\s*comprobantes/i);
+                if (match25) {
+                    monto2025 = parseMonedaAR(match25[1]);
+                    comp2025 = parseInt(match25[2]) || 0;
+                }
+                // Buscar línea 2026
+                const match26 = l.match(/2026:\s*\$\s*([\d.,]+)\s*\((\d+)\s*comprobantes/i);
+                if (match26) {
+                    monto2026 = parseMonedaAR(match26[1]);
+                    comp2026 = parseInt(match26[2]) || 0;
+                }
+            });
+
+            const idx = estadoApp.obrasSociales.findIndex(o => o.nombre === nombreRaw);
+            const registro = { nombre: nombreRaw, monto2025, comp2025, monto2026, comp2026 };
+            if (idx !== -1) {
+                estadoApp.obrasSociales[idx] = registro;
+            } else {
+                estadoApp.obrasSociales.push(registro);
+            }
+            procesadas++;
+        });
+
+        if (procesadas > 0) {
+            set(dbRef, estadoApp).then(() => {
+                document.getElementById('inputPegaTXT').value = '';
+                alert(`¡Se actualizaron ${procesadas} obras sociales desde el resumen!`);
+            });
+        } else {
+            alert("No se pudieron extraer datos válidos del texto.");
+        }
+    };
+
+    function parseMonedaAR(str) {
+        // Convierte "110.691.230,00" -> 110691230.00
+        return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+
+    function renderizarTablaPami() {
+        const tbody = document.getElementById('tablaPamiBody');
+        tbody.innerHTML = '';
+
+        estadoApp.pamiMensual.forEach((m, idx) => {
+            const neta25 = (parseFloat(m.bruta2025) || 0) - (parseFloat(m.desc2025) || 0);
+            const neta26 = (parseFloat(m.bruta2026) || 0) - (parseFloat(m.desc2026) || 0);
+            const difNeta = neta26 - neta25;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td style="font-weight: 700;">${m.mes}</td>
+                    <td><input type="number" step="0.01" class="input-tabla" id="pami_b25_${idx}" value="${m.bruta2025}"></td>
+                    <td><input type="number" step="0.01" class="input-tabla" id="pami_d25_${idx}" value="${m.desc2025}"></td>
+                    <td class="monto-positivo">${formatearMoneda(neta25)}</td>
+                    <td><input type="number" step="0.01" class="input-tabla" id="pami_b26_${idx}" value="${m.bruta2026}"></td>
+                    <td><input type="number" step="0.01" class="input-tabla" id="pami_d26_${idx}" value="${m.desc2026}"></td>
+                    <td class="monto-positivo">${formatearMoneda(neta26)}</td>
+                    <td class="${difNeta >= 0 ? 'monto-positivo' : 'monto-negativo'}">${formatearMoneda(difNeta)}</td>
+                </tr>
+            `;
+        });
+
+        const tot = calcularTotalesPami();
+        document.getElementById('pamiTotBruta2025').innerText = formatearMoneda(tot.bruta2025);
+        document.getElementById('pamiTotDesc2025').innerText = formatearMoneda(-tot.desc2025);
+        document.getElementById('pamiTotNeta2025').innerText = formatearMoneda(tot.neta2025);
+        document.getElementById('pamiTotBruta2026').innerText = formatearMoneda(tot.bruta2026);
+        document.getElementById('pamiTotDesc2026').innerText = formatearMoneda(-tot.desc2026);
+        document.getElementById('pamiTotNeta2026').innerText = formatearMoneda(tot.neta2026);
+        document.getElementById('pamiTotDifNeta').innerText = formatearMoneda(tot.neta2026 - tot.neta2025);
+    }
+
+    window.guardarPamiMensual = function() {
+        estadoApp.pamiMensual.forEach((m, idx) => {
+            m.bruta2025 = parseFloat(document.getElementById(`pami_b25_${idx}`).value) || 0;
+            m.desc2025  = parseFloat(document.getElementById(`pami_d25_${idx}`).value) || 0;
+            m.bruta2026 = parseFloat(document.getElementById(`pami_b26_${idx}`).value) || 0;
+            m.desc2026  = parseFloat(document.getElementById(`pami_d26_${idx}`).value) || 0;
+        });
+
+        set(dbRef, estadoApp).then(() => {
+            alert("¡Datos mensuales de PAMI actualizados y sincronizados con la comparativa!");
+        });
+    };
+
+    window.restaurarDatosIniciales = function() {
+        if (confirm("¿Restaurar los valores originales del TXT y las capturas de PAMI?")) {
+            estadoApp = JSON.parse(JSON.stringify(DATOS_INICIALES));
+            set(dbRef, estadoApp);
+        }
+    };
+
+    window.exportarTodoJSON = function() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(estadoApp, null, 2));
+        const anchor = document.createElement('a');
+        anchor.setAttribute("href", dataStr);
+        anchor.setAttribute("download", `comparativa_anual_2025_2026_cipres.json`);
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+    };
+
+    function formatearMoneda(m) {
+        return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(m || 0);
+    }
+
+    let chartOS, chartPami;
+    function actualizarGraficos() {
+        const ctx1 = document.getElementById('chartObrasSociales').getContext('2d');
+        const ctx2 = document.getElementById('chartPamiMensual').getContext('2d');
+
+        if (chartOS) chartOS.destroy();
+        if (chartPami) chartPami.destroy();
+
+        // Gráfico 1: Obras Sociales 2025 vs 2026
+        const labelsOS = estadoApp.obrasSociales.map(o => o.nombre);
+        const dataOS25 = estadoApp.obrasSociales.map(o => o.monto2025);
+        const dataOS26 = estadoApp.obrasSociales.map(o => o.monto2026);
+
+        chartOS = new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: labelsOS,
+                datasets: [
+                    { label: '2025 ($)', data: dataOS25, backgroundColor: '#64748b' },
+                    { label: '2026 ($)', data: dataOS26, backgroundColor: '#0056b3' }
+                ]
+            },
+            options: { responsive: true }
+        });
+
+        // Gráfico 2: PAMI Mensual 2025 vs 2026
+        const labelsMes = MESES.map(m => m.substr(0, 3));
+        const dataPami25 = estadoApp.pamiMensual.map(m => modoPami === "BRUTA" ? m.bruta2025 : (m.bruta2025 - m.desc2025));
+        const dataPami26 = estadoApp.pamiMensual.map(m => modoPami === "BRUTA" ? m.bruta2026 : (m.bruta2026 - m.desc2026));
+
+        chartPami = new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: labelsMes,
+                datasets: [
+                    { label: `PAMI 2025 (${modoPami})`, data: dataPami25, backgroundColor: '#94a3b8' },
+                    { label: `PAMI 2026 (${modoPami})`, data: dataPami26, backgroundColor: '#10b981' }
+                ]
+            },
+            options: { responsive: true }
+        });
+    }
+</script>
+
+</body>
+</html>
