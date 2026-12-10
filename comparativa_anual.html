@@ -282,10 +282,10 @@
         .th-red { background-color: var(--danger-red); }
         .th-dark { background-color: #0f172a; }
         .th-green { background-color: #047857; }
-        .td-red-bg { background-color: #dc2626; color: white; font-weight: bold; }
-        .td-green-bg { background-color: #10b981; color: white; font-weight: bold; }
+        .th-teal { background-color: #0f766e; }
         .monto-negativo { color: var(--danger-red); font-weight: bold; }
         .monto-positivo { color: #047857; font-weight: 700; }
+        .dato-incompleto { color: var(--text-muted); font-style: italic; font-weight: 600; }
 
         .fila-subtotal {
             background-color: #e2e8f0;
@@ -295,6 +295,11 @@
 
         .fila-pami {
             background-color: #eff6ff;
+            font-weight: 700;
+        }
+
+        .fila-sumar {
+            background-color: #f0fdfa;
             font-weight: 700;
         }
 
@@ -308,9 +313,27 @@
         .badge-up { background-color: #d1fae5; color: #065f46; }
         .badge-down { background-color: #fee2e2; color: #991b1b; }
 
-        /* INPUTS EN TABLA PAMI */
+        .badge-estado {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        .badge-pagado {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .badge-caido {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* INPUTS EN TABLAS */
         .input-tabla {
-            width: 125px;
+            width: 120px;
             padding: 5px 6px;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
@@ -320,6 +343,22 @@
             background: #f8fafc;
         }
         .input-tabla:focus {
+            background: #ffffff;
+            border-color: var(--brand-blue);
+            outline: none;
+        }
+
+        .input-estado {
+            width: 115px;
+            padding: 5px 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.75rem;
+            background: #f8fafc;
+        }
+        .input-estado:focus {
             background: #ffffff;
             border-color: var(--brand-blue);
             outline: none;
@@ -413,7 +452,7 @@
         <img src="Municipalidad_de_La_Costa_idNxPJf2kM_0.png" alt="Municipalidad de La Costa" class="logo-img">
     </div>
     <h1>CIPRES - COMPARATIVA ANUAL</h1>
-    <p>Análisis Interanual de Facturación: Obras Sociales & PAMI (2025 vs 2026)</p>
+    <p>Análisis Interanual de Facturación: Obras Sociales, PAMI & SUMAR (2025 vs 2026)</p>
     
     <div class="year-selector-wrapper">
         <label for="selectModoPami">🏛️ Criterio PAMI en Comparativa:</label>
@@ -429,8 +468,9 @@
     <!-- BARRA SUPERIOR DE PESTAÑAS -->
     <div class="nav-tabs" id="barrasPestanias">
         <button class="tab-btn active" id="tab-COMPARATIVA" onclick="seleccionarVista('COMPARATIVA')">📊 COMPARATIVA GENERAL</button>
-        <button class="tab-btn" id="tab-OBRAS_SOCIALES" onclick="seleccionarVista('OBRAS_SOCIALES')">🏥 OBRAS SOCIALES (CARGA)</button>
         <button class="tab-btn" id="tab-PAMI" onclick="seleccionarVista('PAMI')">🏛️ PAMI (DETALLE MENSUAL)</button>
+        <button class="tab-btn" id="tab-SUMAR" onclick="seleccionarVista('SUMAR')">🩺 SUMAR (DETALLE MENSUAL)</button>
+        <button class="tab-btn" id="tab-OBRAS_SOCIALES" onclick="seleccionarVista('OBRAS_SOCIALES')">🏥 OBRAS SOCIALES (CARGA)</button>
     </div>
 
     <!-- VISTA 1: COMPARATIVA GENERAL 2025 vs 2026 -->
@@ -447,12 +487,12 @@
             <div class="kpi-box dark">
                 <div class="kpi-title">Total General 2025</div>
                 <div class="kpi-value" id="kpiTotal2025">$ 0,00</div>
-                <div class="kpi-sub" style="color: var(--text-muted);" id="kpiSub2025">Obras Sociales + PAMI</div>
+                <div class="kpi-sub" style="color: var(--text-muted);">Obras Sociales + PAMI + SUMAR</div>
             </div>
             <div class="kpi-box">
                 <div class="kpi-title">Total General 2026</div>
                 <div class="kpi-value" id="kpiTotal2026">$ 0,00</div>
-                <div class="kpi-sub" style="color: var(--brand-blue);" id="kpiSub2026">Obras Sociales + PAMI</div>
+                <div class="kpi-sub" style="color: var(--brand-blue);">Obras Sociales + PAMI + SUMAR</div>
             </div>
             <div class="kpi-box green">
                 <div class="kpi-title">Diferencia Neta ($)</div>
@@ -462,7 +502,7 @@
             <div class="kpi-box orange">
                 <div class="kpi-title">Crecimiento Obras Sociales</div>
                 <div class="kpi-value" id="kpiCrecimientoOS">+0.00%</div>
-                <div class="kpi-sub" id="kpiSubOS" style="color: var(--warning-orange);">Sin contar PAMI</div>
+                <div class="kpi-sub" id="kpiSubOS" style="color: var(--warning-orange);">Sin PAMI ni SUMAR</div>
             </div>
         </div>
 
@@ -471,11 +511,11 @@
             <table>
                 <thead>
                     <tr>
-                        <th style="text-align: left;">ENTIDAD / OBRA SOCIAL</th>
+                        <th style="text-align: left;">ENTIDAD / OBRA SOCIAL / PROGRAMA</th>
                         <th class="th-dark">FACTURACIÓN 2025</th>
-                        <th>COMP. 2025</th>
+                        <th>COMP. / DETALLE 2025</th>
                         <th class="th-dark">FACTURACIÓN 2026</th>
-                        <th>COMP. 2026</th>
+                        <th>COMP. / DETALLE 2026</th>
                         <th>DIFERENCIA ($)</th>
                         <th class="th-green">VARIACIÓN (%)</th>
                     </tr>
@@ -500,7 +540,7 @@
         <!-- GRÁFICOS -->
         <div class="charts-grid">
             <div style="background: #fafafa; padding: 15px; border-radius: 12px; border: 1px solid var(--border-color);">
-                <h3 style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-bottom: 10px;">OBRAS SOCIALES: 2025 vs 2026 (SIN PAMI)</h3>
+                <h3 style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-bottom: 10px;">OBRAS SOCIALES: 2025 vs 2026 (SIN PAMI NI SUMAR)</h3>
                 <canvas id="chartObrasSociales"></canvas>
             </div>
             <div style="background: #fafafa; padding: 15px; border-radius: 12px; border: 1px solid var(--border-color);">
@@ -533,7 +573,7 @@
         <!-- CARGA MASIVA DESDE RESUMEN TXT -->
         <div style="background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 20px;">
             <h3 style="font-size: 0.85rem; font-weight: 700; color: var(--brand-blue); margin-bottom: 8px;">📋 Importar desde Archivo Resumen (.TXT):</h3>
-            <textarea id="inputPegaTXT" rows="5" class="form-control" placeholder="Pegá aquí el contenido de resumen_facturacion_2025_2026.txt...&#10;Ejemplo:&#10;Archivo: OSECAC.pdf&#10;  - 2025: $ 27.546.289,00  (511 comprobantes)&#10;  - 2026: $ 203.076.408,00  (466 comprobantes)"></textarea>
+            <textarea id="inputPegaTXT" rows="5" class="form-control" placeholder="Pegá aquí el contenido de resumen_facturacion_2025_2026.txt..."></textarea>
             <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
                 <button class="btn btn-success" onclick="procesarResumenTXT()">💾 Procesar y Actualizar Obras Sociales</button>
             </div>
@@ -567,7 +607,7 @@
         </div>
 
         <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
-            Podés editar directamente los importes mensuales de PAMI (por ejemplo, completar Diciembre 2026 cuando cierre el período) y luego presionar <strong>"Guardar Cambios en PAMI"</strong>.
+            Si un mes de 2026 aún no tiene importe cargado (como <strong>Diciembre</strong>), la columna <strong>Dif. Neta ($)</strong> se muestra incompleta para no distorsionar la comparación.
         </p>
 
         <div class="table-responsive">
@@ -607,6 +647,46 @@
         </div>
     </div>
 
+    <!-- VISTA 4: DETALLE MENSUAL PROGRAMA SUMAR (2025 vs 2026) -->
+    <div class="card" id="vistaSumar" style="display: none;">
+        <div class="card-header">
+            <h2>Detalle Mensual PROGRAMA SUMAR - Comparativa 2025 vs 2026</h2>
+            <button class="btn btn-success" onclick="guardarSumarMensual()">💾 Guardar Cambios en SUMAR</button>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th rowspan="2">PERÍODO</th>
+                        <th colspan="2" class="th-dark">SUMAR 2025</th>
+                        <th colspan="2" class="th-teal">SUMAR 2026</th>
+                        <th rowspan="2" class="th-green">DIFERENCIA ($)</th>
+                    </tr>
+                    <tr>
+                        <th class="th-dark">Importe 2025</th>
+                        <th class="th-dark">Estado / Pagado</th>
+                        <th class="th-teal">Importe 2026</th>
+                        <th class="th-teal">Estado / Pagado</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaSumarBody">
+                    <!-- Filas Enero a Diciembre -->
+                </tbody>
+                <tfoot>
+                    <tr style="background-color: #0f172a; color: #ffffff; font-weight: bold; font-size: 0.85rem;">
+                        <td style="padding: 12px;">TOTAL SUMAR</td>
+                        <td id="sumarTot2025" style="color: #facc15; font-size: 0.95rem;">$ 0,00</td>
+                        <td style="color: #cbd5e1; font-size: 0.75rem;">12 períodos</td>
+                        <td id="sumarTot2026" style="color: #38bdf8; font-size: 0.95rem;">$ 0,00</td>
+                        <td style="color: #cbd5e1; font-size: 0.75rem;">9 períodos cargados</td>
+                        <td id="sumarTotDif" style="color: #4ade80; font-size: 0.95rem;">$ 0,00</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
 </div>
 
 <!-- ANIMACIÓN DE OLAS -->
@@ -626,7 +706,7 @@
 
     const MESES = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
 
-    // DATOS INICIALES PRECARGADOS DESDE TXT E IMÁGENES
+    // DATOS INICIALES PRECARGADOS DESDE TXT Y CAPTURAS
     const DATOS_INICIALES = {
         obrasSociales: [
             { nombre: "IOMA C", monto2025: 2203097.87, comp2025: 228, monto2026: 3592966.37, comp2026: 146 },
@@ -652,6 +732,20 @@
             { mes: "OCTUBRE",    bruta2025: 135812201.91, desc2025: 25620319.69, bruta2026: 172486175.72, desc2026: 19342891.53 },
             { mes: "NOVIEMBRE",  bruta2025: 146731042.87, desc2025: 29325925.31, bruta2026: 180212759.15, desc2026: 36025933.61 },
             { mes: "DICIEMBRE",  bruta2025: 148963920.26, desc2025: 10550671.82, bruta2026: 0.00,         desc2026: 0.00 }
+        ],
+        sumarMensual: [
+            { mes: "ENERO",      monto2025: 0.00,        estado2025: "CONVENIO CAIDO", monto2026: 17412900.00, estado2026: "Pendiente" },
+            { mes: "FEBRERO",    monto2025: 0.00,        estado2025: "CONVENIO CAIDO", monto2026: 15054900.00, estado2026: "Pendiente" },
+            { mes: "MARZO",      monto2025: 11326550.00, estado2025: "23/12/2025",     monto2026: 16210150.00, estado2026: "Pendiente" },
+            { mes: "ABRIL",      monto2025: 16107350.00, estado2025: "Pendiente",      monto2026: 14248800.00, estado2026: "Pendiente" },
+            { mes: "MAYO",       monto2025: 18809100.00, estado2025: "Pendiente",      monto2026: 17968950.00, estado2026: "Pendiente" },
+            { mes: "JUNIO",      monto2025: 21344650.00, estado2025: "17/07/2026",     monto2026: 18828600.00, estado2026: "Pendiente" },
+            { mes: "JULIO",      monto2025: 23779825.00, estado2025: "Pendiente",      monto2026: 18113800.00, estado2026: "Pendiente" },
+            { mes: "AGOSTO",     monto2025: 16380350.00, estado2025: "Pendiente",      monto2026: 16578600.00, estado2026: "" },
+            { mes: "SEPTIEMBRE", monto2025: 18385225.00, estado2025: "Pendiente",      monto2026: 15738150.00, estado2026: "" },
+            { mes: "OCTUBRE",    monto2025: 13561125.00, estado2025: "Pendiente",      monto2026: 0.00,        estado2026: "" },
+            { mes: "NOVIEMBRE",  monto2025: 12108800.00, estado2025: "Pendiente",      monto2026: 0.00,        estado2026: "" },
+            { mes: "DICIEMBRE",  monto2025: 11303100.00, estado2025: "Pendiente",      monto2026: 0.00,        estado2026: "" }
         ]
     };
 
@@ -664,9 +758,12 @@
     onValue(dbRef, (snapshot) => {
         const data = snapshot.val();
         if (data && data.obrasSociales && data.pamiMensual) {
-            estadoApp = data;
+            estadoApp = {
+                obrasSociales: data.obrasSociales,
+                pamiMensual: data.pamiMensual,
+                sumarMensual: data.sumarMensual || JSON.parse(JSON.stringify(DATOS_INICIALES.sumarMensual))
+            };
         } else {
-            // Si aún no existe en Firebase, inicializamos con los datos precargados
             set(dbRef, DATOS_INICIALES);
         }
         renderizarTodo();
@@ -688,6 +785,7 @@
         document.getElementById('vistaComparativa').style.display = (vista === 'COMPARATIVA') ? 'block' : 'none';
         document.getElementById('vistaObrasSociales').style.display = (vista === 'OBRAS_SOCIALES') ? 'block' : 'none';
         document.getElementById('vistaPami').style.display = (vista === 'PAMI') ? 'block' : 'none';
+        document.getElementById('vistaSumar').style.display = (vista === 'SUMAR') ? 'block' : 'none';
 
         renderizarTodo();
     };
@@ -696,6 +794,7 @@
         renderizarComparativa();
         renderizarGestionOS();
         renderizarTablaPami();
+        renderizarTablaSumar();
     }
 
     function calcularTotalesPami() {
@@ -714,6 +813,18 @@
             desc2026,
             neta2026: bruta2026 - desc2026
         };
+    }
+
+    function calcularTotalesSumar() {
+        let total2025 = 0, total2026 = 0, mesesCargados2026 = 0;
+        estadoApp.sumarMensual.forEach(m => {
+            const m25 = parseFloat(m.monto2025) || 0;
+            const m26 = parseFloat(m.monto2026) || 0;
+            total2025 += m25;
+            total2026 += m26;
+            if (m26 > 0) mesesCargados2026++;
+        });
+        return { total2025, total2026, mesesCargados2026 };
     }
 
     function renderizarComparativa() {
@@ -743,9 +854,9 @@
                 <tr>
                     <td style="text-align: left; font-weight: 700;">${os.nombre}</td>
                     <td>${formatearMoneda(m25)}</td>
-                    <td style="color: var(--text-muted);">${c25}</td>
+                    <td style="color: var(--text-muted);">${c25} comp.</td>
                     <td style="font-weight: 700;">${formatearMoneda(m26)}</td>
-                    <td style="color: var(--text-muted);">${c26}</td>
+                    <td style="color: var(--text-muted);">${c26} comp.</td>
                     <td class="${esPositivo ? 'monto-positivo' : 'monto-negativo'}">${esPositivo ? '+' : ''}${formatearMoneda(dif)}</td>
                     <td>
                         <span class="badge-var ${esPositivo ? 'badge-up' : 'badge-down'}">
@@ -765,9 +876,9 @@
             <tr class="fila-subtotal">
                 <td style="text-align: left;">SUBTOTAL OBRAS SOCIALES</td>
                 <td>${formatearMoneda(sumOS2025)}</td>
-                <td>${sumOSComp2025}</td>
+                <td>${sumOSComp2025} comp.</td>
                 <td>${formatearMoneda(sumOS2026)}</td>
-                <td>${sumOSComp2026}</td>
+                <td>${sumOSComp2026} comp.</td>
                 <td class="${esPosOS ? 'monto-positivo' : 'monto-negativo'}">${esPosOS ? '+' : ''}${formatearMoneda(difOS)}</td>
                 <td>
                     <span class="badge-var ${esPosOS ? 'badge-up' : 'badge-down'}">
@@ -803,9 +914,33 @@
             </tr>
         `;
 
-        // 4. Totales Generales Consolidados
-        const total2025 = sumOS2025 + pami25;
-        const total2026 = sumOS2026 + pami26;
+        // 4. Fila PROGRAMA SUMAR
+        const sumar = calcularTotalesSumar();
+        const difSumar = sumar.total2026 - sumar.total2025;
+        const varSumar = sumar.total2025 > 0 ? ((difSumar / sumar.total2025) * 100) : 0;
+        const esPosSumar = difSumar >= 0;
+
+        tbody.innerHTML += `
+            <tr class="fila-sumar">
+                <td style="text-align: left; color: #0f766e;">
+                    🩺 PROGRAMA SUMAR
+                </td>
+                <td>${formatearMoneda(sumar.total2025)}</td>
+                <td style="color: var(--text-muted); font-size: 0.75rem;">10 meses fact.</td>
+                <td>${formatearMoneda(sumar.total2026)}</td>
+                <td style="color: var(--text-muted); font-size: 0.75rem;">${sumar.mesesCargados2026} meses cargados</td>
+                <td class="${esPosSumar ? 'monto-positivo' : 'monto-negativo'}">${esPosSumar ? '+' : ''}${formatearMoneda(difSumar)}</td>
+                <td>
+                    <span class="badge-var ${esPosSumar ? 'badge-up' : 'badge-down'}">
+                        ${esPosSumar ? '▲' : '▼'} ${varSumar.toFixed(2)}%
+                    </span>
+                </td>
+            </tr>
+        `;
+
+        // 5. Totales Generales Consolidados (Obras Sociales + PAMI + SUMAR)
+        const total2025 = sumOS2025 + pami25 + sumar.total2025;
+        const total2026 = sumOS2026 + pami26 + sumar.total2026;
         const difTotal = total2026 - total2025;
         const varTotal = total2025 > 0 ? ((difTotal / total2025) * 100) : 0;
 
@@ -916,13 +1051,11 @@
             let monto2025 = 0, comp2025 = 0, monto2026 = 0, comp2026 = 0;
 
             lineas.forEach(l => {
-                // Buscar línea 2025
                 const match25 = l.match(/2025:\s*\$\s*([\d.,]+)\s*\((\d+)\s*comprobantes/i);
                 if (match25) {
                     monto2025 = parseMonedaAR(match25[1]);
                     comp2025 = parseInt(match25[2]) || 0;
                 }
-                // Buscar línea 2026
                 const match26 = l.match(/2026:\s*\$\s*([\d.,]+)\s*\((\d+)\s*comprobantes/i);
                 if (match26) {
                     monto2026 = parseMonedaAR(match26[1]);
@@ -951,7 +1084,6 @@
     };
 
     function parseMonedaAR(str) {
-        // Convierte "110.691.230,00" -> 110691230.00
         return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
     }
 
@@ -960,20 +1092,32 @@
         tbody.innerHTML = '';
 
         estadoApp.pamiMensual.forEach((m, idx) => {
-            const neta25 = (parseFloat(m.bruta2025) || 0) - (parseFloat(m.desc2025) || 0);
-            const neta26 = (parseFloat(m.bruta2026) || 0) - (parseFloat(m.desc2026) || 0);
+            const b25 = parseFloat(m.bruta2025) || 0;
+            const d25 = parseFloat(m.desc2025)  || 0;
+            const b26 = parseFloat(m.bruta2026) || 0;
+            const d26 = parseFloat(m.desc2026)  || 0;
+
+            const neta25 = b25 - d25;
+            const neta26 = b26 - d26;
+
+            // Si 2026 no tiene facturación bruta ni descuentos cargados (ej. Diciembre incompleto), no mostramos Dif. Neta
+            const mesIncompleto2026 = (b26 === 0 && d26 === 0);
             const difNeta = neta26 - neta25;
+
+            const celdaDifNeta = mesIncompleto2026
+                ? `<span class="dato-incompleto">— (Incompleto)</span>`
+                : `<span class="${difNeta >= 0 ? 'monto-positivo' : 'monto-negativo'}">${difNeta >= 0 ? '+' : ''}${formatearMoneda(difNeta)}</span>`;
 
             tbody.innerHTML += `
                 <tr>
                     <td style="font-weight: 700;">${m.mes}</td>
-                    <td><input type="number" step="0.01" class="input-tabla" id="pami_b25_${idx}" value="${m.bruta2025}"></td>
-                    <td><input type="number" step="0.01" class="input-tabla" id="pami_d25_${idx}" value="${m.desc2025}"></td>
+                    <td><input type="number" step="0.01" class="input-tabla" id="pami_b25_${idx}" value="${b25}"></td>
+                    <td><input type="number" step="0.01" class="input-tabla" id="pami_d25_${idx}" value="${d25}"></td>
                     <td class="monto-positivo">${formatearMoneda(neta25)}</td>
-                    <td><input type="number" step="0.01" class="input-tabla" id="pami_b26_${idx}" value="${m.bruta2026}"></td>
-                    <td><input type="number" step="0.01" class="input-tabla" id="pami_d26_${idx}" value="${m.desc2026}"></td>
-                    <td class="monto-positivo">${formatearMoneda(neta26)}</td>
-                    <td class="${difNeta >= 0 ? 'monto-positivo' : 'monto-negativo'}">${formatearMoneda(difNeta)}</td>
+                    <td><input type="number" step="0.01" class="input-tabla" id="pami_b26_${idx}" value="${b26}"></td>
+                    <td><input type="number" step="0.01" class="input-tabla" id="pami_d26_${idx}" value="${d26}"></td>
+                    <td class="${mesIncompleto2026 ? 'dato-incompleto' : 'monto-positivo'}">${formatearMoneda(neta26)}</td>
+                    <td>${celdaDifNeta}</td>
                 </tr>
             `;
         });
@@ -1001,8 +1145,75 @@
         });
     };
 
+    function renderizarTablaSumar() {
+        const tbody = document.getElementById('tablaSumarBody');
+        tbody.innerHTML = '';
+
+        estadoApp.sumarMensual.forEach((m, idx) => {
+            const m25 = parseFloat(m.monto2025) || 0;
+            const m26 = parseFloat(m.monto2026) || 0;
+            const est25 = (m.estado2025 || "").trim();
+            const est26 = (m.estado2026 || "").trim();
+
+            const mesSinCargar2026 = (m26 === 0 && est26 === "");
+            const dif = m26 - m25;
+
+            const badge25 = est25
+                ? `<span class="badge-estado ${est25.toUpperCase().includes('CONVENIO CAIDO') ? 'badge-caido' : (est25.includes('/') ? 'badge-pagado' : '')}">${est25}</span>`
+                : '';
+
+            const badge26 = est26
+                ? `<span class="badge-estado ${est26.includes('/') ? 'badge-pagado' : ''}">${est26}</span>`
+                : '';
+
+            const celdaDif = mesSinCargar2026
+                ? `<span class="dato-incompleto">— (Sin cargar)</span>`
+                : `<span class="${dif >= 0 ? 'monto-positivo' : 'monto-negativo'}">${dif >= 0 ? '+' : ''}${formatearMoneda(dif)}</span>`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td style="font-weight: 700;">${m.mes}</td>
+                    <td>
+                        <input type="number" step="0.01" class="input-tabla" id="sumar_m25_${idx}" value="${m25}">
+                    </td>
+                    <td>
+                        <input type="text" class="input-estado" id="sumar_e25_${idx}" value="${est25}" placeholder="Estado/Fecha">
+                        ${badge25 ? `<div style="margin-top:3px;">${badge25}</div>` : ''}
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" class="input-tabla" id="sumar_m26_${idx}" value="${m26}">
+                    </td>
+                    <td>
+                        <input type="text" class="input-estado" id="sumar_e26_${idx}" value="${est26}" placeholder="Estado/Fecha">
+                        ${badge26 ? `<div style="margin-top:3px;">${badge26}</div>` : ''}
+                    </td>
+                    <td>${celdaDif}</td>
+                </tr>
+            `;
+        });
+
+        const tot = calcularTotalesSumar();
+        const difTot = tot.total2026 - tot.total2025;
+        document.getElementById('sumarTot2025').innerText = formatearMoneda(tot.total2025);
+        document.getElementById('sumarTot2026').innerText = formatearMoneda(tot.total2026);
+        document.getElementById('sumarTotDif').innerText = (difTot >= 0 ? '+' : '') + formatearMoneda(difTot);
+    }
+
+    window.guardarSumarMensual = function() {
+        estadoApp.sumarMensual.forEach((m, idx) => {
+            m.monto2025  = parseFloat(document.getElementById(`sumar_m25_${idx}`).value) || 0;
+            m.estado2025 = document.getElementById(`sumar_e25_${idx}`).value.trim();
+            m.monto2026  = parseFloat(document.getElementById(`sumar_m26_${idx}`).value) || 0;
+            m.estado2026 = document.getElementById(`sumar_e26_${idx}`).value.trim();
+        });
+
+        set(dbRef, estadoApp).then(() => {
+            alert("¡Datos mensuales de PROGRAMA SUMAR actualizados y sincronizados!");
+        });
+    };
+
     window.restaurarDatosIniciales = function() {
-        if (confirm("¿Restaurar los valores originales del TXT y las capturas de PAMI?")) {
+        if (confirm("¿Restaurar los valores originales del TXT y las capturas de PAMI y SUMAR?")) {
             estadoApp = JSON.parse(JSON.stringify(DATOS_INICIALES));
             set(dbRef, estadoApp);
         }
@@ -1030,7 +1241,6 @@
         if (chartOS) chartOS.destroy();
         if (chartPami) chartPami.destroy();
 
-        // Gráfico 1: Obras Sociales 2025 vs 2026
         const labelsOS = estadoApp.obrasSociales.map(o => o.nombre);
         const dataOS25 = estadoApp.obrasSociales.map(o => o.monto2025);
         const dataOS26 = estadoApp.obrasSociales.map(o => o.monto2026);
@@ -1047,7 +1257,6 @@
             options: { responsive: true }
         });
 
-        // Gráfico 2: PAMI Mensual 2025 vs 2026
         const labelsMes = MESES.map(m => m.substr(0, 3));
         const dataPami25 = estadoApp.pamiMensual.map(m => modoPami === "BRUTA" ? m.bruta2025 : (m.bruta2025 - m.desc2025));
         const dataPami26 = estadoApp.pamiMensual.map(m => modoPami === "BRUTA" ? m.bruta2026 : (m.bruta2026 - m.desc2026));
