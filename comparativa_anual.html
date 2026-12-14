@@ -706,12 +706,10 @@
 
     const MESES = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
 
-    // DATOS INICIALES PRECARGADOS DESDE TXT Y CAPTURAS
+    // DATOS INICIALES PRECARGADOS DESDE TXT Y CAPTURAS (IOMA C, IOMA O e IOMA V agrupados en IOMA)
     const DATOS_INICIALES = {
         obrasSociales: [
-            { nombre: "IOMA C", monto2025: 2203097.87, comp2025: 228, monto2026: 3592966.37, comp2026: 146 },
-            { nombre: "IOMA O", monto2025: 110691230.00, comp2025: 489, monto2026: 146313095.00, comp2026: 360 },
-            { nombre: "IOMA V", monto2025: 6529042.00, comp2025: 242, monto2026: 6925750.00, comp2026: 168 },
+            { nombre: "IOMA", monto2025: 119423369.87, comp2025: 959, monto2026: 156831811.37, comp2026: 674 },
             { nombre: "OMINT", monto2025: 1230513.00, comp2025: 26, monto2026: 2622505.00, comp2026: 39 },
             { nombre: "OSDEPYM", monto2025: 3223240.00, comp2025: 96, monto2026: 65959696.00, comp2026: 115 },
             { nombre: "OSECAC", monto2025: 27546289.00, comp2025: 511, monto2026: 203076408.00, comp2026: 466 },
@@ -749,6 +747,44 @@
         ]
     };
 
+    function normalizarNombreOS(nombre) {
+        const limpio = (nombre || "").trim().toUpperCase();
+        if (limpio === "IOMA C" || limpio === "IOMA O" || limpio === "IOMA V") {
+            return "IOMA";
+        }
+        return limpio;
+    }
+
+    function consolidarObrasSociales(lista) {
+        const mapa = new Map();
+        (lista || []).forEach(os => {
+            const nombreNorm = normalizarNombreOS(os.nombre);
+            if (!nombreNorm) return;
+
+            const m25 = parseFloat(os.monto2025) || 0;
+            const c25 = parseInt(os.comp2025) || 0;
+            const m26 = parseFloat(os.monto2026) || 0;
+            const c26 = parseInt(os.comp2026) || 0;
+
+            if (mapa.has(nombreNorm)) {
+                const actual = mapa.get(nombreNorm);
+                actual.monto2025 += m25;
+                actual.comp2025 += c25;
+                actual.monto2026 += m26;
+                actual.comp2026 += c26;
+            } else {
+                mapa.set(nombreNorm, {
+                    nombre: nombreNorm,
+                    monto2025: m25,
+                    comp2025: c25,
+                    monto2026: m26,
+                    comp2026: c26
+                });
+            }
+        });
+        return Array.from(mapa.values());
+    }
+
     let estadoApp = JSON.parse(JSON.stringify(DATOS_INICIALES));
     let modoPami = "BRUTA"; // "BRUTA" o "NETA"
     let vistaActual = "COMPARATIVA";
@@ -759,7 +795,7 @@
         const data = snapshot.val();
         if (data && data.obrasSociales && data.pamiMensual) {
             estadoApp = {
-                obrasSociales: data.obrasSociales,
+                obrasSociales: consolidarObrasSociales(data.obrasSociales),
                 pamiMensual: data.pamiMensual,
                 sumarMensual: data.sumarMensual || JSON.parse(JSON.stringify(DATOS_INICIALES.sumarMensual))
             };
@@ -769,6 +805,7 @@
         renderizarTodo();
     }, (error) => {
         console.warn("Usando datos locales (sin conexión a Firebase):", error);
+        estadoApp.obrasSociales = consolidarObrasSociales(estadoApp.obrasSociales);
         renderizarTodo();
     });
 
@@ -988,7 +1025,7 @@
     }
 
     window.guardarObraSocial = function() {
-        const nombre = document.getElementById('inputOSNombre').value.trim().toUpperCase();
+        const nombre = normalizarNombreOS(document.getElementById('inputOSNombre').value);
         const monto2025 = parseFloat(document.getElementById('inputOSMonto2025').value) || 0;
         const comp2025 = parseInt(document.getElementById('inputOSComp2025').value) || 0;
         const monto2026 = parseFloat(document.getElementById('inputOSMonto2026').value) || 0;
@@ -1004,6 +1041,8 @@
         } else {
             estadoApp.obrasSociales.push(nuevoObj);
         }
+
+        estadoApp.obrasSociales = consolidarObrasSociales(estadoApp.obrasSociales);
 
         set(dbRef, estadoApp).then(() => {
             document.getElementById('inputOSNombre').value = '';
@@ -1041,11 +1080,12 @@
         const bloques = texto.split(/Archivo:\s*/i).slice(1);
         if (bloques.length === 0) return alert("No se detectó el formato esperado ('Archivo: NOMBRE.pdf').");
 
+        const agregados = new Map();
         let procesadas = 0;
 
         bloques.forEach(bloque => {
             const lineas = bloque.split('\n');
-            const nombreRaw = lineas[0].replace(/\.pdf/i, '').trim().toUpperCase();
+            const nombreRaw = normalizarNombreOS(lineas[0].replace(/\.pdf/i, ''));
             if (!nombreRaw) return;
 
             let monto2025 = 0, comp2025 = 0, monto2026 = 0, comp2026 = 0;
@@ -1063,20 +1103,33 @@
                 }
             });
 
-            const idx = estadoApp.obrasSociales.findIndex(o => o.nombre === nombreRaw);
-            const registro = { nombre: nombreRaw, monto2025, comp2025, monto2026, comp2026 };
+            if (agregados.has(nombreRaw)) {
+                const act = agregados.get(nombreRaw);
+                act.monto2025 += monto2025;
+                act.comp2025 += comp2025;
+                act.monto2026 += monto2026;
+                act.comp2026 += comp2026;
+            } else {
+                agregados.set(nombreRaw, { nombre: nombreRaw, monto2025, comp2025, monto2026, comp2026 });
+            }
+            procesadas++;
+        });
+
+        agregados.forEach((registro, nombreNorm) => {
+            const idx = estadoApp.obrasSociales.findIndex(o => normalizarNombreOS(o.nombre) === nombreNorm);
             if (idx !== -1) {
                 estadoApp.obrasSociales[idx] = registro;
             } else {
                 estadoApp.obrasSociales.push(registro);
             }
-            procesadas++;
         });
+
+        estadoApp.obrasSociales = consolidarObrasSociales(estadoApp.obrasSociales);
 
         if (procesadas > 0) {
             set(dbRef, estadoApp).then(() => {
                 document.getElementById('inputPegaTXT').value = '';
-                alert(`¡Se actualizaron ${procesadas} obras sociales desde el resumen!`);
+                alert(`¡Se procesaron ${procesadas} registros y se actualizaron ${agregados.size} obras sociales!`);
             });
         } else {
             alert("No se pudieron extraer datos válidos del texto.");
